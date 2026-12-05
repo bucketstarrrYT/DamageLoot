@@ -72,18 +72,18 @@ public class LootEvents {
 
     private static ItemStack epic() {
         return switch (RANDOM.nextInt(6)) {
-            case 0 -> enchanted(Items.NETHERITE_SWORD, Enchantments.SHARPNESS, 5, Enchantments.FIRE_ASPECT, 2, Enchantments.UNBREAKING, 3, Enchantments.LOOT_BONUS_MOBS, 3);
+            case 0 -> enchanted(Items.NETHERITE_SWORD, Enchantments.SHARPNESS, 5, Enchantments.FIRE_ASPECT, 2, Enchantments.UNBREAKING, 3, Enchantments.MOB_LOOTING, 3);
             case 1 -> enchanted(Items.NETHERITE_CHESTPLATE, Enchantments.ALL_DAMAGE_PROTECTION, 4, Enchantments.UNBREAKING, 3, Enchantments.THORNS, 2);
             case 2 -> enchanted(Items.NETHERITE_HELMET, Enchantments.ALL_DAMAGE_PROTECTION, 4, Enchantments.RESPIRATION, 3, Enchantments.AQUA_AFFINITY, 1);
             case 3 -> enchanted(Items.NETHERITE_LEGGINGS, Enchantments.ALL_DAMAGE_PROTECTION, 4, Enchantments.UNBREAKING, 3, Enchantments.SWIFT_SNEAK, 3);
             case 4 -> enchanted(Items.NETHERITE_BOOTS, Enchantments.ALL_DAMAGE_PROTECTION, 4, Enchantments.FALL_PROTECTION, 4, Enchantments.DEPTH_STRIDER, 3);
-            default -> enchanted(Items.NETHERITE_AXE, Enchantments.SHARPNESS, 5, Enchantments.DIG_SPEED, 5, Enchantments.UNBREAKING, 3);
+            default -> enchanted(Items.NETHERITE_AXE, Enchantments.SHARPNESS, 5, Enchantments.BLOCK_EFFICIENCY, 5, Enchantments.UNBREAKING, 3);
         };
     }
 
     private static ItemStack legendary() {
         return switch (RANDOM.nextInt(7)) {
-            case 0 -> enchanted(Items.NETHERITE_SWORD, Enchantments.SHARPNESS, 7, Enchantments.FIRE_ASPECT, 2, Enchantments.LOOT_BONUS_MOBS, 3, Enchantments.UNBREAKING, 3);
+            case 0 -> enchanted(Items.NETHERITE_SWORD, Enchantments.SHARPNESS, 7, Enchantments.FIRE_ASPECT, 2, Enchantments.MOB_LOOTING, 3, Enchantments.UNBREAKING, 3);
             case 1 -> enchanted(Items.NETHERITE_CHESTPLATE, Enchantments.ALL_DAMAGE_PROTECTION, 5, Enchantments.THORNS, 3, Enchantments.UNBREAKING, 3);
             case 2 -> enchanted(Items.NETHERITE_HELMET, Enchantments.ALL_DAMAGE_PROTECTION, 5, Enchantments.RESPIRATION, 3, Enchantments.AQUA_AFFINITY, 1, Enchantments.UNBREAKING, 3);
             case 3 -> enchanted(Items.NETHERITE_LEGGINGS, Enchantments.ALL_DAMAGE_PROTECTION, 5, Enchantments.SWIFT_SNEAK, 3, Enchantments.UNBREAKING, 3);
