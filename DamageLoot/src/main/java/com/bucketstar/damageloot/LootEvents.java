@@ -2,6 +2,7 @@ package com.bucketstar.damageloot;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
@@ -13,31 +14,33 @@ import java.util.*;
 
 @Mod.EventBusSubscriber(modid = DamageLoot.MODID)
 public class LootEvents {
-    private static final Map<UUID, Long> LAST_DROP = new HashMap<>();
     private static final Random RANDOM = new Random();
 
     @SubscribeEvent
     public static void onHurt(LivingHurtEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.isCreative() || player.isSpectator()) return;
         if (event.getAmount() <= 0 || player.level().isClientSide) return;
-        long now = player.level().getGameTime();
-        long last = LAST_DROP.getOrDefault(player.getUUID(), Long.MIN_VALUE / 2);
-        if (now - last < LootConfig.COOLDOWN_TICKS.get()) return;
-        LAST_DROP.put(player.getUUID(), now);
         if (RANDOM.nextInt(100) >= LootConfig.DROP_CHANCE.get()) return;
 
         ItemStack reward = chooseReward();
         if (!reward.isEmpty()) {
-            player.spawnAtLocation(reward);
-            player.displayClientMessage(net.minecraft.network.chat.Component.literal("§6✦ DamageLoot: §e" + reward.getHoverName().getString()), true);
+            // Create the item immediately in the damage event; no cooldown and no pickup delay.
+            ItemEntity entity = new ItemEntity(player.level(), player.getX(), player.getY() + 0.25D, player.getZ(), reward);
+            entity.setPickUpDelay(0);
+            player.level().addFreshEntity(entity);
         }
     }
 
     private static ItemStack chooseReward() {
-        // Guns are optional random rewards, never guaranteed.
-        if (RANDOM.nextInt(100) < LootConfig.POINT_BLANK_CHANCE.get()) {
+        // High-frequency special drops: 40% Point Blank guns, 20% portal frames, 20% Eyes of Ender.
+        int specialRoll = RANDOM.nextInt(100);
+        if (specialRoll < 40) {
             Item gun = randomPointBlankGun();
             if (gun != null) return new ItemStack(gun);
+        } else if (specialRoll < 60) {
+            return new ItemStack(Items.END_PORTAL_FRAME, 1 + RANDOM.nextInt(3));
+        } else if (specialRoll < 80) {
+            return new ItemStack(Items.ENDER_EYE, 2 + RANDOM.nextInt(3));
         }
 
         int roll = RANDOM.nextInt(100);
