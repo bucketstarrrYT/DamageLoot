@@ -1,3 +1,8 @@
-pluginManagement { repositories { gradlePluginPortal(); maven { url = 'https://maven.minecraftforge.net/' } } }
-dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.PREFER_PROJECT_REPOS) }
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        maven { url = 'https://maven.minecraftforge.net/' }
+    }
+}
+
 rootProject.name = 'DamageLoot'
