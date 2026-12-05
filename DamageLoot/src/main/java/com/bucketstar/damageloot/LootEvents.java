@@ -3,6 +3,7 @@ package com.bucketstar.damageloot;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -25,21 +26,20 @@ public class LootEvents {
         LAST_DROP.put(player.getUUID(), now);
         if (RANDOM.nextInt(100) >= LootConfig.DROP_CHANCE.get()) return;
 
-        ItemStack reward = chooseReward(player);
+        ItemStack reward = chooseReward();
         if (!reward.isEmpty()) {
             player.spawnAtLocation(reward);
             player.displayClientMessage(net.minecraft.network.chat.Component.literal("§6✦ DamageLoot: §e" + reward.getHoverName().getString()), true);
         }
     }
 
-    private static ItemStack chooseReward(ServerPlayer player) {
-        // Separate gun roll: a Point Blank gun is possible, but never guaranteed.
+    private static ItemStack chooseReward() {
+        // Guns are optional random rewards, never guaranteed.
         if (RANDOM.nextInt(100) < LootConfig.POINT_BLANK_CHANCE.get()) {
             Item gun = randomPointBlankGun();
             if (gun != null) return new ItemStack(gun);
         }
 
-        // Weighted loot pool: plentiful common supplies, with rarer progression and OP rewards.
         int roll = RANDOM.nextInt(100);
         if (roll < 42) return common();
         if (roll < 66) return uncommon();
@@ -71,26 +71,25 @@ public class LootEvents {
     }
 
     private static ItemStack epic() {
-        return switch (RANDOM.nextInt(7)) {
-            case 0 -> new ItemStack(ModItems.STARFALL_BLADE.get());
-            case 1 -> new ItemStack(ModItems.VOID_EDGE.get());
-            case 2 -> new ItemStack(ModItems.TITAN_HELMET.get());
-            case 3 -> new ItemStack(ModItems.TITAN_CHESTPLATE.get());
-            case 4 -> new ItemStack(ModItems.TITAN_LEGGINGS.get());
-            case 5 -> new ItemStack(ModItems.TITAN_BOOTS.get());
-            default -> stack(Items.END_PORTAL_FRAME, Items.ENDER_EYE, Items.TOTEM_OF_UNDYING);
+        return switch (RANDOM.nextInt(6)) {
+            case 0 -> enchanted(Items.NETHERITE_SWORD, Enchantments.SHARPNESS, 5, Enchantments.FIRE_ASPECT, 2, Enchantments.UNBREAKING, 3, Enchantments.LOOTING, 3);
+            case 1 -> enchanted(Items.NETHERITE_CHESTPLATE, Enchantments.PROTECTION, 4, Enchantments.UNBREAKING, 3, Enchantments.THORNS, 2);
+            case 2 -> enchanted(Items.NETHERITE_HELMET, Enchantments.PROTECTION, 4, Enchantments.RESPIRATION, 3, Enchantments.AQUA_AFFINITY, 1);
+            case 3 -> enchanted(Items.NETHERITE_LEGGINGS, Enchantments.PROTECTION, 4, Enchantments.UNBREAKING, 3, Enchantments.SWIFT_SNEAK, 3);
+            case 4 -> enchanted(Items.NETHERITE_BOOTS, Enchantments.PROTECTION, 4, Enchantments.FEATHER_FALLING, 4, Enchantments.DEPTH_STRIDER, 3);
+            default -> enchanted(Items.NETHERITE_AXE, Enchantments.SHARPNESS, 5, Enchantments.EFFICIENCY, 5, Enchantments.UNBREAKING, 3);
         };
     }
 
     private static ItemStack legendary() {
         return switch (RANDOM.nextInt(7)) {
-            case 0 -> new ItemStack(ModItems.PHOENIX_CHARM.get());
-            case 1 -> new ItemStack(ModItems.THUNDER_ORB.get(), 1 + RANDOM.nextInt(3));
-            case 2 -> new ItemStack(Items.END_PORTAL_FRAME, 2 + RANDOM.nextInt(4));
-            case 3 -> new ItemStack(Items.ENDER_EYE, 4 + RANDOM.nextInt(5));
-            case 4 -> new ItemStack(Items.ENCHANTED_GOLDEN_APPLE, 1 + RANDOM.nextInt(2));
-            case 5 -> new ItemStack(Items.TOTEM_OF_UNDYING);
-            default -> new ItemStack(Items.NETHERITE_BLOCK);
+            case 0 -> enchanted(Items.NETHERITE_SWORD, Enchantments.SHARPNESS, 7, Enchantments.FIRE_ASPECT, 2, Enchantments.LOOTING, 3, Enchantments.UNBREAKING, 3);
+            case 1 -> enchanted(Items.NETHERITE_CHESTPLATE, Enchantments.PROTECTION, 5, Enchantments.THORNS, 3, Enchantments.UNBREAKING, 3);
+            case 2 -> enchanted(Items.NETHERITE_HELMET, Enchantments.PROTECTION, 5, Enchantments.RESPIRATION, 3, Enchantments.AQUA_AFFINITY, 1, Enchantments.UNBREAKING, 3);
+            case 3 -> enchanted(Items.NETHERITE_LEGGINGS, Enchantments.PROTECTION, 5, Enchantments.SWIFT_SNEAK, 3, Enchantments.UNBREAKING, 3);
+            case 4 -> enchanted(Items.NETHERITE_BOOTS, Enchantments.PROTECTION, 5, Enchantments.FEATHER_FALLING, 5, Enchantments.DEPTH_STRIDER, 3, Enchantments.UNBREAKING, 3);
+            case 5 -> new ItemStack(Items.END_PORTAL_FRAME, 2 + RANDOM.nextInt(4));
+            default -> new ItemStack(Items.ENDER_EYE, 4 + RANDOM.nextInt(5));
         };
     }
 
@@ -116,5 +115,14 @@ public class LootEvents {
 
     private static ItemStack stack(Item... items) {
         return new ItemStack(items[RANDOM.nextInt(items.length)]);
+    }
+
+    private static ItemStack enchanted(Item item, Object... enchantments) {
+        ItemStack stack = new ItemStack(item);
+        for (int i = 0; i < enchantments.length; i += 2) {
+            stack.enchant((net.minecraft.world.item.enchantment.Enchantment) enchantments[i],
+                    (Integer) enchantments[i + 1]);
+        }
+        return stack;
     }
 }
