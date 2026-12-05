@@ -2,19 +2,40 @@ package com.bucketstar.damageloot;
 
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
-import java.util.function.Supplier;
 
 public enum ModArmorMaterials implements ArmorMaterial {
     TITAN;
-    public int getDurabilityForType(ArmorItem.Type type) { return new int[]{48, 56, 60, 40}[type.ordinal()]; }
-    public int getDefenseForType(ArmorItem.Type type) { return new int[]{8, 13, 11, 8}[type.ordinal()]; }
-    public int getEnchantmentValue() { return 25; }
-    public SoundEvent getEquipSound() { return SoundEvents.ARMOR_EQUIP_NETHERITE; }
-    public Ingredient getRepairIngredient() { return Ingredient.of(Items.NETHERITE_INGOT); }
-    public String getName() { return "damageloot:titan"; }
-    public float getToughness() { return 5.0f; }
-    public float getKnockbackResistance() { return 0.2f; }
+
+    @Override
+    public int getDurabilityForSlot(EquipmentSlot slot) {
+        return switch (slot) {
+            case HEAD -> 407;
+            case CHEST -> 592;
+            case LEGS -> 555;
+            case FEET -> 481;
+            default -> 0;
+        };
+    }
+
+    @Override
+    public int getDefenseForSlot(EquipmentSlot slot) {
+        return switch (slot) {
+            case HEAD -> 8;
+            case CHEST -> 13;
+            case LEGS -> 11;
+            case FEET -> 8;
+            default -> 0;
+        };
+    }
+
+    @Override public int getEnchantmentValue() { return 25; }
+    @Override public SoundEvent getEquipSound() { return SoundEvents.ARMOR_EQUIP_NETHERITE; }
+    @Override public Ingredient getRepairIngredient() { return Ingredient.of(Items.NETHERITE_INGOT); }
+    @Override public String getName() { return "damageloot:titan"; }
+    @Override public float getToughness() { return 5.0f; }
+    @Override public float getKnockbackResistance() { return 0.2f; }
 }
